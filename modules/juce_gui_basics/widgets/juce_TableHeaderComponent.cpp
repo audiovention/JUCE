@@ -774,6 +774,44 @@ void TableHeaderComponent::mouseUp (const MouseEvent& e)
     dragOverlayComp.reset();
 }
 
+void TableHeaderComponent::mouseWheelMove (const MouseEvent& e, const MouseWheelDetails& wheel)
+{
+    //custom code - check if vertical scrolling is possible on the table's viewport,
+    //and if not discard the delta Y value to prevent the vertical mouse wheel movements
+    //from causing any horizontal scrolling. This allows TableListBox objects to behave better
+    //when embedded in vertically-scrollable viewports.
+    
+    auto filteredWheel = wheel;
+
+    //if the wheel move contains vertical scrolling
+    if (wheel.deltaY != 0.0f)
+    {
+        //attempt to get the table viewport that this TableHeaderComponent is for
+        if (auto* table = findParentComponentOfClass<TableListBox>())
+        {
+            if (auto* viewport = table->getViewport())
+            {
+                if (auto* content = viewport->getViewedComponent())
+                {
+                    bool canScrollVertically = content->getHeight() > viewport->getMaximumVisibleHeight();
+                    
+                    // block vertical scrolling if there's nothing to scroll
+                    if (!canScrollVertically)
+                    {
+                        filteredWheel.deltaY = 0.0f;
+                    }
+                    
+                } //if (auto* content = viewport->getViewedComponent())
+                
+            } //if (auto* viewport = table->getViewport())
+            
+        } //if (auto* table = findParentComponentOfClass<TableListBox>())
+        
+    } //if (wheel.deltaY != 0.0f)
+
+    Component::mouseWheelMove (e, filteredWheel);
+}
+
 MouseCursor TableHeaderComponent::getMouseCursor()
 {
     if (columnIdBeingResized != 0 || (getResizeDraggerAt (getMouseXYRelative().getX()) != 0 && ! isMouseButtonDown()))

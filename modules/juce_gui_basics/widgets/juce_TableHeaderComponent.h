@@ -426,6 +426,8 @@ public:
     /** @internal */
     void mouseUp (const MouseEvent&) override;
     /** @internal */
+    void mouseWheelMove (const MouseEvent& e, const MouseWheelDetails& wheel) override;
+    /** @internal */
     MouseCursor getMouseCursor() override;
     /** @internal */
     std::unique_ptr<AccessibilityHandler> createAccessibilityHandler() override;

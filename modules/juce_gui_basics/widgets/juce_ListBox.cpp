@@ -497,6 +497,29 @@ public:
 
         return Viewport::keyPressed (key);
     }
+    
+    void mouseWheelMove (const MouseEvent& e, const MouseWheelDetails& wheel) override
+    {
+        //custom code - check if vertical scrolling is possible, and if not discard the delta Y value to
+        //prevent the vertical mouse wheel movements from causing any horizontal scrolling. This allows
+        //ListBox objects to behave better when embedded in vertically-scrollable viewports.
+        
+        auto filteredWheel = wheel;
+        
+        //if the wheel move contains vertical scrolling
+        if (wheel.deltaY != 0.0f)
+        {
+            const bool canScrollVertically = getViewedComponent() != nullptr && getViewedComponent()->getHeight() > getMaximumVisibleHeight();
+            
+            if (!canScrollVertically)
+            {
+                filteredWheel.deltaY = 0.0f;
+            }
+            
+        } // if (wheel.deltaY != 0.0f)
+
+        Viewport::mouseWheelMove (e, filteredWheel);
+    }
 
 private:
     std::unique_ptr<AccessibilityHandler> createAccessibilityHandler() override
