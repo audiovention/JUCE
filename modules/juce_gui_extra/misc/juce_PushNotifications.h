@@ -303,6 +303,12 @@ public:
         TimestampVisibility timestampVisibility = normal;  /**< Optional. */
 
         /** Controls badge icon type to use if a notification is shown as a badge. Available from Android API 26 or above. */
+
+        //LTML patch - fix for Windows compile issue - https://forum.juce.com/t/windows-juce-8-0-6-builds-issues-juce-pushnotifications-h/65317
+        #if JUCE_WINDOWS && defined(small)
+        #undef small
+        #endif
+
         enum BadgeIconType
         {
             none,
