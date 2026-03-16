@@ -164,7 +164,7 @@ public:
 
         This will cause an asynchronous callback to the tableColumnsResized() method of any registered listeners.
     */
-    void setColumnWidth (int columnId, int newWidth);
+    void setColumnWidth (int columnId, int newWidth, NotificationType shouldNotify = sendNotification);
 
     /** Shows or hides a column.
 

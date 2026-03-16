@@ -184,7 +184,7 @@ int TableHeaderComponent::getColumnWidth (const int columnId) const
     return 0;
 }
 
-void TableHeaderComponent::setColumnWidth (const int columnId, const int newWidth)
+void TableHeaderComponent::setColumnWidth (const int columnId, const int newWidth, NotificationType shouldNotify)
 {
     if (auto* ci = getInfoForId (columnId))
     {
@@ -213,8 +213,13 @@ void TableHeaderComponent::setColumnWidth (const int columnId, const int newWidt
 
             resized();
             repaint();
-            columnsResized = true;
-            triggerAsyncUpdate();
+            
+            //custom code - use new shouldNotify argument to determine if the resized callback needs calling
+            if (shouldNotify != dontSendNotification)
+            {
+                columnsResized = true;
+                triggerAsyncUpdate();
+            }
         }
     }
 }
