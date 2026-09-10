@@ -538,6 +538,14 @@ public:
         virtual Font getAlertWindowTitleFont() = 0;
         virtual Font getAlertWindowMessageFont() = 0;
         virtual Font getAlertWindowFont() = 0;
+
+        /** Extra horizontal space around the alert's content, in pixels. Default 0. */
+        virtual int getAlertWindowContentMarginX() { return 0; }
+
+        /** Extra vertical space around the alert's content, in pixels (reserved below the
+            buttons, not just below the message). Default 0.
+        */
+        virtual int getAlertWindowContentMarginY() { return 0; }
     };
 
     //==============================================================================

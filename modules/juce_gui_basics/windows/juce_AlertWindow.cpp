@@ -457,6 +457,23 @@ void AlertWindow::updateLayout (const bool onlyIncreaseSize)
 
     h = jmin (getParentHeight() - 50, h);
 
+    const int contentMarginX = lf.getAlertWindowContentMarginX();
+    const int contentMarginY = lf.getAlertWindowContentMarginY();
+
+    // LookAndFeels that opt into a margin paint title+message as one block, so
+    // textLayoutH already covers the title - this budget double counts it.
+    if (contentMarginY > 0)
+    {
+        const int phantomTitleBudget = 16 + titleH;
+        h -= phantomTitleBudget;
+        textBottom -= phantomTitleBudget;
+
+        // Buttons already get an explicit 20px gap below the text; give combo/text
+        // boxes, custom components and text blocks the same real gap.
+        if (! allComps.isEmpty())
+            h += 20;
+    }
+
     if (onlyIncreaseSize)
     {
         w = jmax (w, getWidth());
@@ -478,11 +495,15 @@ void AlertWindow::updateLayout (const bool onlyIncreaseSize)
         totalWidth += b->getWidth() + spacer;
 
     auto x = (w - totalWidth) / 2;
-    auto y = (int) ((float) getHeight() * 0.95f);
+
+    // With a margin, seat buttons flush against the bottom edge so the margin added
+    // below is the only bottom gap.
+    auto y = contentMarginY > 0 ? getHeight() : (int) ((float) getHeight() * 0.95f);
 
     for (auto* c : buttons)
     {
-        int ny = proportionOfHeight (0.95f) - c->getHeight();
+        int ny = contentMarginY > 0 ? getHeight() - c->getHeight()
+                                     : proportionOfHeight (0.95f) - c->getHeight();
         c->setTopLeftPosition (x, ny);
         if (ny < y)
             y = ny;
@@ -492,7 +513,7 @@ void AlertWindow::updateLayout (const bool onlyIncreaseSize)
         c->toFront (false);
     }
 
-    y = textBottom;
+    y = contentMarginY > 0 ? textBottom + 20 : textBottom;
 
     for (auto* c : allComps)
     {
@@ -525,6 +546,25 @@ void AlertWindow::updateLayout (const bool onlyIncreaseSize)
         }
 
         y += h + 10;
+    }
+
+    // LookAndFeel-supplied margin: shift everything already laid out above, then grow
+    // the window to fit - doesn't change how that content was positioned.
+    if (contentMarginX > 0 || contentMarginY > 0)
+    {
+        for (int i = 0; i < getNumChildComponents(); ++i)
+            if (auto* c = getChildComponent (i))
+                c->setTopLeftPosition (c->getX() + contentMarginX, c->getY() + contentMarginY);
+
+        // getWidth()/getHeight(), not the local w/h (reused per-component above).
+        const auto paddedW = getWidth() + contentMarginX * 2;
+        // Re-clamp: don't let the margin undo the getParentHeight()-50 clamp above.
+        const auto paddedH = jmin (getParentHeight() - 50, getHeight() + contentMarginY * 2);
+
+        if (! isVisible())
+            centreAroundComponent (associatedComponent, paddedW, paddedH);
+        else
+            setBounds (getBounds().withSizeKeepingCentre (paddedW, paddedH));
     }
 
     setWantsKeyboardFocus (getNumChildComponents() == 0);
